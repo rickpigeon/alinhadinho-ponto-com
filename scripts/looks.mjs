@@ -1,4 +1,3 @@
-/** Backgrounds of the scroll (painter.mjs paints them; the sci-fi panel is SVG). The cards are the tokens themselves. */
 export const BACKGROUNDS = {
   pergaminho: { label: "Pergaminho envelhecido (rolos)", ends: "scroll" },
   queimado: { label: "Pergaminho de bordas queimadas", ends: "none" },
@@ -10,5 +9,5 @@ export const BACKGROUNDS = {
   metal: { label: "Chapa de metal rebitada", ends: "none" },
   estandarte: { label: "Estandarte de tecido", ends: "none" },
   holografico: { label: "Holográfico (sci-fi)", ends: "none" },
-  nenhum: { label: "Sem fundo (só as molduras)", ends: "none" }
+  nenhum: { label: "Sem fundo (só os tokens)", ends: "none" }
 };

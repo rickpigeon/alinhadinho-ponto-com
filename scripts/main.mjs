@@ -1,18 +1,12 @@
-/**
- * Alinhadinho.com — Foundry VTT v13.
- * A scroll on the map (a Tile) with the party and, apart, NPCs / enemies: the real tokens sit locked
- * in its frames, move with it when the GM drags it, grow when it is resized, and go with it from
- * scene to scene.
- */
 import { MODULE_ID, MODULE_TITLE, DEFAULT_BOARD, getBoard } from "./store.mjs";
 import { ManagerApp } from "./manager-app.mjs";
 import { bringDialog, bringToScene, onDeleteTile, onRenderTokenHUD, onUpdateTile, onUpdateToken, relayout, removeScroll, resizeMember } from "./scroll.mjs";
 import { guard, watchUncaught } from "./errors.mjs";
 
-const relayoutSoon = foundry.utils.debounce(() => {
+const relayoutSoon = foundry.utils.debounce(guard(() => {
   const scene = game.scenes.get(getBoard().sceneId ?? "");
-  if ( scene ) relayout(scene);
-}, 250);
+  return scene ? relayout(scene) : null;
+}, "pergaminho"), 250);
 
 Hooks.once("init", () => {
   game.settings.register(MODULE_ID, "board", {
@@ -34,7 +28,7 @@ Hooks.on("getSceneControlButtons", controls => {
   const tokens = controls?.tokens;
   if ( !tokens?.tools ) return;
   tokens.tools.aliManager = {
-    name: "aliManager", title: `${MODULE_TITLE}: pergaminho do grupo`, icon: "fa-solid fa-scroll",
+    name: "aliManager", title: `${MODULE_TITLE}: pergaminho do grupo`, icon: "ali-ic ali-ic-scroll",
     order: Object.keys(tokens.tools).length, button: true, visible: game.user.isGM,
     onChange: guard(() => ManagerApp.open(), "gerenciador")
   };

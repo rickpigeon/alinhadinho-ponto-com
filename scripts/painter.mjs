@@ -1,9 +1,3 @@
-/**
- * Backgrounds painted on a 2D canvas (textures that SVG could not give): aged parchment with deckled
- * edges and rolled ends, burnt parchment, papyrus, leather, wood planks, stone, brushed metal,
- * cloth banner and sea chart. Coordinates are layout pixels; the context is already scaled.
- */
-
 function rngOf(seed) {
   let a = seed >>> 0;
   return () => {
@@ -15,7 +9,6 @@ function rngOf(seed) {
   };
 }
 
-/** Irregular (deckled) outline around a rectangle. */
 function deckle(rng, x, y, w, h, amp, step) {
   const pts = [];
   const jit = () => (rng() - 0.5) * 2 * amp;
@@ -42,7 +35,6 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-/** Per-pixel grain inside the current canvas (device pixels). */
 function grain(ctx, amount, rng) {
   const { width, height } = ctx.canvas;
   const img = ctx.getImageData(0, 0, width, height);
@@ -86,7 +78,6 @@ function fibers(ctx, rng, x, y, w, h, n, color, S) {
   }
 }
 
-/** Darkened, softly burnt rim inside the clip. */
 function innerRim(ctx, pts, width, color) {
   ctx.save();
   pathOf(ctx, pts);
@@ -100,17 +91,14 @@ function innerRim(ctx, pts, width, color) {
   ctx.restore();
 }
 
-/* ------------------------------------------------------------------ */
-
 function parchmentSheet(ctx, rng, L, opts = {}) {
-  const S = L.S;   // scroll unit (scales with the cards)
+  const S = L.S;
   const x = L.endW - (opts.rolls ? S * 0.05 : 0);
   const y = L.rollExtra;
   const w = L.sheetW + (opts.rolls ? S * 0.1 : 0);
   const h = L.sheetH;
   const pts = deckle(rng, x, y, w, h, opts.burnt ? S * 0.09 : S * 0.025, S * (opts.burnt ? 0.12 : 0.2));
   const [c0, c1, c2] = opts.colors ?? ["#efdfb8", "#e2c792", "#d8b77c"];
-  /* cast shadow */
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,.45)";
   ctx.shadowBlur = S * 0.25;
@@ -193,7 +181,6 @@ function chartMarks(ctx, rng, x, y, w, h, S) {
   ctx.beginPath();
   ctx.arc(cx, cy, S * 0.22, 0, Math.PI * 2);
   ctx.stroke();
-  /* a coastline */
   ctx.strokeStyle = "rgba(90,70,40,.35)";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -208,15 +195,13 @@ function chartMarks(ctx, rng, x, y, w, h, S) {
   ctx.stroke();
 }
 
-/** Rolled paper at both ends, with the spiral visible on the caps and wooden finials. */
 function rolls(ctx, L, colors) {
-  const S = L.S;   // scroll unit (scales with the cards)
+  const S = L.S;
   const rw = S * 0.34;
   const H = L.H;
   for ( const side of [0, 1] ) {
     const cx = side ? L.W - L.endW + (S * 0.05) : L.endW - (S * 0.05);
     const x0 = cx - (rw / 2);
-    /* shadow on the sheet */
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,.45)";
     ctx.shadowBlur = S * 0.15;
@@ -233,7 +218,6 @@ function rolls(ctx, L, colors) {
     g.addColorStop(1, "#5e4220");
     ctx.fillStyle = g;
     ctx.fillRect(x0, S * 0.1, rw, H - (S * 0.2));
-    /* spiral caps */
     for ( const top of [true, false] ) {
       const cy = top ? S * 0.1 : H - (S * 0.1);
       ctx.save();
@@ -249,7 +233,6 @@ function rolls(ctx, L, colors) {
         ctx.stroke();
       }
       ctx.restore();
-      /* finial */
       const fy = top ? cy - (rw * 0.22) : cy + (rw * 0.22);
       const fh = S * 0.16;
       const fg = ctx.createLinearGradient(cx - (rw * 0.35), 0, cx + (rw * 0.35), 0);
@@ -268,7 +251,7 @@ function rolls(ctx, L, colors) {
 }
 
 function leather(ctx, rng, L) {
-  const S = L.S;   // scroll unit (scales with the cards)
+  const S = L.S;
   const x = L.endW;
   const y = L.rollExtra;
   const w = L.sheetW;
@@ -297,7 +280,6 @@ function leather(ctx, rng, L) {
   }
   blotches(ctx, rng, x, y, w, h, 14, "rgba(30,15,5,A)", "rgba(255,210,150,A)", S);
   ctx.restore();
-  /* stitches */
   const inset = S * 0.13;
   ctx.save();
   roundRect(ctx, x + inset, y + inset, w - (2 * inset), h - (2 * inset), S * 0.1);
@@ -319,7 +301,7 @@ function leather(ctx, rng, L) {
 }
 
 function wood(ctx, rng, L) {
-  const S = L.S;   // scroll unit (scales with the cards)
+  const S = L.S;
   const x = L.endW;
   const y = L.rollExtra;
   const w = L.sheetW;
@@ -383,7 +365,7 @@ function wood(ctx, rng, L) {
 }
 
 function stone(ctx, rng, L) {
-  const S = L.S;   // scroll unit (scales with the cards)
+  const S = L.S;
   const x = L.endW;
   const y = L.rollExtra;
   const w = L.sheetW;
@@ -396,7 +378,6 @@ function stone(ctx, rng, L) {
   ctx.fillRect(x, y, w, h);
   ctx.restore();
   blotches(ctx, rng, x, y, w, h, 40, "rgba(30,30,30,A)", "rgba(255,255,250,A)", S);
-  /* bevel */
   const b = S * 0.1;
   ctx.fillStyle = "rgba(255,255,255,.18)";
   ctx.beginPath();
@@ -418,7 +399,6 @@ function stone(ctx, rng, L) {
   ctx.lineTo(x + w - b, y + b);
   ctx.closePath();
   ctx.fill();
-  /* cracks */
   for ( let c = 0; c < 4; c++ ) {
     let px = x + (rng() * w);
     let py = y + (rng() < 0.5 ? b : h - b);
@@ -436,7 +416,7 @@ function stone(ctx, rng, L) {
 }
 
 function metal(ctx, rng, L) {
-  const S = L.S;   // scroll unit (scales with the cards)
+  const S = L.S;
   const x = L.endW;
   const y = L.rollExtra;
   const w = L.sheetW;
@@ -483,7 +463,7 @@ function metal(ctx, rng, L) {
 }
 
 function banner(ctx, rng, L) {
-  const S = L.S;   // scroll unit (scales with the cards)
+  const S = L.S;
   const x = L.endW;
   const y = L.rollExtra + (S * 0.08);
   const w = L.sheetW;
@@ -509,7 +489,6 @@ function banner(ctx, rng, L) {
   ctx.save();
   shape();
   ctx.clip();
-  /* folds */
   for ( let i = 0; i < w; i += 2 ) {
     const v = Math.sin(i / (S * 0.55)) * 0.5 + 0.5;
     ctx.fillStyle = `rgba(${v > 0.5 ? "255,120,120" : "0,0,0"},${Math.abs(v - 0.5) * 0.22})`;
@@ -523,7 +502,6 @@ function banner(ctx, rng, L) {
     ctx.stroke();
   }
   ctx.restore();
-  /* gold border */
   ctx.save();
   shape();
   ctx.lineWidth = S * 0.06;
@@ -533,7 +511,6 @@ function banner(ctx, rng, L) {
   ctx.strokeStyle = "#fff0b0";
   ctx.stroke();
   ctx.restore();
-  /* rod */
   const rg = ctx.createLinearGradient(0, y - (S * 0.12), 0, y + (S * 0.04));
   rg.addColorStop(0, "#f6d47a");
   rg.addColorStop(1, "#6a420c");
@@ -547,7 +524,6 @@ function banner(ctx, rng, L) {
   }
 }
 
-/** Paint the background; returns the text colour that reads on it. */
 export function paintBackground(ctx, bg, L, seed = 11) {
   const rng = rngOf(seed);
   const PARCH = ["#efdfb8", "#e2c792", "#d8b77c"];
